@@ -1,1 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Connect Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background-color: #1e293b;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    #status {
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #0f172a;
+      border-radius: 8px;
+      font-size: 14px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>मोबाइल USB कनेक्ट</h1>
+    <p>अपना Android फ़ोन USB केबल से लगाएँ और USB Debugging चालू रखें।</p>
+    <button id="connectBtn">मोबाइल कनेक्ट करें</button>
+    <div id="status">स्टेटस: कोई मोबाइल कनेक्ट नहीं है</div>
+  </div>
 
+  <script>
+    const connectBtn = document.getElementById("connectBtn");
+    const statusBox = document.getElementById("status");
+
+    connectBtn.addEventListener("click", async () => {
+      if (!navigator.usb) {
+        statusBox.textContent = "त्रुटि: आपका ब्राउज़र WebUSB सपोर्ट नहीं करता। कंप्यूटर पर Chrome या Edge इस्तेमाल करें।";
+        return;
+      }
+
+      try {
+        // Android ADB interface filter
+        const device = await navigator.usb.requestDevice({
+          filters: [{ classCode: 255, subclassCode: 66, protocolCode: 1 }]
+        });
+
+        await device.open();
+
+        const phoneName = device.productName || "Android Device";
+        const brand = device.manufacturerName || "Unknown Brand";
+        statusBox.textContent = `कनेक्ट हो गया: ${brand} - ${phoneName}`;
+      } catch (error) {
+        statusBox.textContent = `कनेक्ट नहीं हो पाया: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
